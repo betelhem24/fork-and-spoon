@@ -1,7 +1,7 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const db = require('../config/database');
-const authMiddleware = require('../middleware/auth');
+const { authMiddleware, maybeAuth } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const router = express.Router();
 
@@ -43,7 +43,7 @@ router.get('/', (req, res) => {
 });
 
 // Get single recipe
-router.get('/:id', (req, res) => {
+router.get('/:id', maybeAuth, (req, res) => {
   const query = `
     SELECT r.*, u.username, u.avatar as user_avatar, u.bio as user_bio
     FROM recipes r
@@ -56,19 +56,36 @@ router.get('/:id', (req, res) => {
       return res.status(404).json({ message: 'Recipe not found' });
     }
 
-    // Get comments
-    db.all(
-      `SELECT c.*, u.username, u.avatar 
-       FROM comments c 
-       JOIN users u ON c.user_id = u.id 
-       WHERE c.recipe_id = ? 
-       ORDER BY c.created_at DESC`,
-      [req.params.id],
-      (err, comments) => {
-        recipe.comments = comments || [];
-        res.json(recipe);
-      }
-    );
+    // Check if favorited by current user
+    if (req.user) {
+      db.get(
+        'SELECT id FROM favorites WHERE user_id = ? AND recipe_id = ?',
+        [req.user.id, recipe.id],
+        (err, favorite) => {
+          recipe.is_favorited = !!favorite;
+          getComments();
+        }
+      );
+    } else {
+      recipe.is_favorited = false;
+      getComments();
+    }
+
+    function getComments() {
+      // Get comments
+      db.all(
+        `SELECT c.*, u.username, u.avatar 
+         FROM comments c 
+         JOIN users u ON c.user_id = u.id 
+         WHERE c.recipe_id = ? 
+         ORDER BY c.created_at DESC`,
+        [req.params.id],
+        (err, comments) => {
+          recipe.comments = comments || [];
+          res.json(recipe);
+        }
+      );
+    }
   });
 });
 
@@ -88,9 +105,13 @@ router.post('/',
     }
 
     const {
-      title, description, ingredients, instructions,
-      prep_time, cook_time, servings, category, tags
+      title, description, ingredients, instructions, category, tags
     } = req.body;
+
+    // Sanitize numeric fields: convert empty strings to null
+    const prep_time = req.body.prep_time === '' ? null : req.body.prep_time;
+    const cook_time = req.body.cook_time === '' ? null : req.body.cook_time;
+    const servings = req.body.servings === '' ? null : req.body.servings;
 
     const image = req.file ? req.file.filename : null;
 
@@ -99,7 +120,7 @@ router.post('/',
        (user_id, title, description, ingredients, instructions, prep_time, cook_time, servings, category, tags, image)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [req.user.id, title, description, ingredients, instructions, prep_time, cook_time, servings, category, tags, image],
-      function(err) {
+      function (err) {
         if (err) {
           return res.status(500).json({ message: 'Error creating recipe' });
         }
@@ -111,7 +132,12 @@ router.post('/',
 
 // Update recipe
 router.put('/:id', authMiddleware, upload.single('image'), (req, res) => {
-  const { title, description, ingredients, instructions, prep_time, cook_time, servings, category, tags } = req.body;
+  const { title, description, ingredients, instructions, category, tags } = req.body;
+
+  // Sanitize numeric fields
+  const prep_time = req.body.prep_time === '' ? null : req.body.prep_time;
+  const cook_time = req.body.cook_time === '' ? null : req.body.cook_time;
+  const servings = req.body.servings === '' ? null : req.body.servings;
   const image = req.file ? req.file.filename : null;
 
   // First check if user owns the recipe
@@ -163,7 +189,7 @@ router.post('/:id/comments', authMiddleware, (req, res) => {
   db.run(
     'INSERT INTO comments (recipe_id, user_id, content, rating) VALUES (?, ?, ?, ?)',
     [req.params.id, req.user.id, content, rating],
-    function(err) {
+    function (err) {
       if (err) {
         return res.status(500).json({ message: 'Error adding comment' });
       }
