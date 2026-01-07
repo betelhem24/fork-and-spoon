@@ -1,5 +1,4 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Navbar() {
@@ -17,17 +16,17 @@ function Navbar() {
         <Link to="/" className="logo">
           🍴 Fork & Spoon
         </Link>
-        
+
         <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/recipes">Recipes</Link>
-          
+          <NavLink to="/" end className={({ isActive }) => isActive ? "active-link" : ""}>Home</NavLink>
+          <NavLink to="/recipes" className={({ isActive }) => isActive ? "active-link" : ""}>Recipes</NavLink>
+
           {user ? (
             <>
-              <Link to="/my-recipes">My Recipes</Link>
-              <Link to="/favorites">Favorites</Link>
-              <Link to="/add-recipe" className="btn-primary">Add Recipe</Link>
-              <Link to={`/profile/${user.id}`}>Profile</Link>
+              <NavLink to="/my-recipes" className={({ isActive }) => isActive ? "active-link" : ""}>My Recipes</NavLink>
+              <NavLink to="/favorites" className={({ isActive }) => isActive ? "active-link" : ""}>Favorites</NavLink>
+              <NavLink to="/add-recipe" className={({ isActive }) => isActive ? "btn-primary active-button" : "btn-primary"}>Add Recipe</NavLink>
+              <NavLink to={`/profile/${user.id}`} className={({ isActive }) => isActive ? "active-link" : ""}>Profile</NavLink>
               <button onClick={handleLogout} className="btn-secondary">Logout</button>
             </>
           ) : (

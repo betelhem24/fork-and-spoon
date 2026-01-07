@@ -22,6 +22,7 @@ function RecipeDetail() {
         try {
             const response = await recipeAPI.getOne(id);
             setRecipe(response.data);
+            setIsFavorited(response.data.is_favorited);
             setLoading(false);
         } catch (error) {
             console.error('Error fetching recipe:', error);
@@ -52,6 +53,22 @@ function RecipeDetail() {
             setIsFavorited(response.data.favorited);
         } catch (error) {
             console.error('Error toggling favorite:', error);
+        }
+    };
+
+    // Share recipe link
+    const handleShare = () => {
+        const shareData = {
+            title: recipe.title,
+            text: `Check out this recipe: ${recipe.title}`,
+            url: window.location.href,
+        };
+
+        if (navigator.share) {
+            navigator.share(shareData).catch(console.error);
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            alert('Recipe link copied to clipboard!');
         }
     };
 
@@ -89,6 +106,13 @@ function RecipeDetail() {
                         className={`btn-favorite ${isFavorited ? 'favorited' : ''}`}
                     >
                         {isFavorited ? '❤️ Favorited' : '🤍 Add to Favorites'}
+                    </button>
+
+                    <button
+                        onClick={handleShare}
+                        className="btn-share"
+                    >
+                        🔗 Share Recipe
                     </button>
 
                     {isOwner && (

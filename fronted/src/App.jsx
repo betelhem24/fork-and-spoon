@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { recipeAPI } from './services/api';
 import Navbar from './components/Navbar';
@@ -9,12 +9,13 @@ import RecipeForm from './components/RecipeForm';
 import RecipeDetail from './components/RecipeDetail';
 import RecipeCard from './components/RecipeCard';
 import SearchBar from './components/SearchBar';
+import Profile from './components/Profile';
 import './App.css';
 
 // Protected Route Component
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
-  
+
   if (loading) return <div className="loading">Loading...</div>;
   return user ? children : <Navigate to="/login" />;
 }
@@ -28,8 +29,8 @@ function Home() {
           <h1>Welcome to Fork & Spoon</h1>
           <p>Discover, share, and save your favorite recipes</p>
           <div className="hero-buttons">
-            <a href="/recipes" className="btn-primary">Explore Recipes</a>
-            <a href="/signup" className="btn-secondary">Join Community</a>
+            <Link to="/recipes" className="btn-primary">Explore Recipes</Link>
+            <Link to="/signup" className="btn-secondary">Join Community</Link>
           </div>
         </div>
       </div>
@@ -80,7 +81,7 @@ function RecipesList() {
       const params = {};
       if (filters.search) params.search = filters.search;
       if (filters.category) params.category = filters.category;
-      
+
       const response = await recipeAPI.getAll(params);
       setRecipes(response.data);
       setLoading(false);
@@ -105,13 +106,13 @@ function RecipesList() {
       <div className="container">
         <h1>All Recipes</h1>
         <SearchBar onSearch={handleSearch} onCategoryChange={handleCategoryChange} />
-        
+
         <div className="recipes-grid">
           {recipes.map(recipe => (
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </div>
-        
+
         {recipes.length === 0 && (
           <div className="no-results">
             <p>No recipes found. Try adjusting your filters!</p>
@@ -149,17 +150,17 @@ function MyRecipes() {
     <div className="recipes-page">
       <div className="container">
         <h1>My Recipes</h1>
-        
+
         <div className="recipes-grid">
           {recipes.map(recipe => (
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </div>
-        
+
         {recipes.length === 0 && (
           <div className="no-results">
             <p>You haven't shared any recipes yet.</p>
-            <a href="/add-recipe" className="btn-primary">Share Your First Recipe</a>
+            <Link to="/add-recipe" className="btn-primary">Share Your First Recipe</Link>
           </div>
         )}
       </div>
@@ -193,17 +194,17 @@ function Favorites() {
     <div className="recipes-page">
       <div className="container">
         <h1>My Favorites</h1>
-        
+
         <div className="recipes-grid">
           {recipes.map(recipe => (
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </div>
-        
+
         {recipes.length === 0 && (
           <div className="no-results">
             <p>You haven't favorited any recipes yet.</p>
-            <a href="/recipes" className="btn-primary">Explore Recipes</a>
+            <Link to="/recipes" className="btn-primary">Explore Recipes</Link>
           </div>
         )}
       </div>
@@ -226,6 +227,7 @@ function AppContent() {
           <Route path="/add-recipe" element={<ProtectedRoute><RecipeForm /></ProtectedRoute>} />
           <Route path="/my-recipes" element={<ProtectedRoute><MyRecipes /></ProtectedRoute>} />
           <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+          <Route path="/profile/:id" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         </Routes>
       </div>
     </Router>

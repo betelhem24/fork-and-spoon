@@ -56,9 +56,9 @@ function RecipeForm() {
   return (
     <div className="form-container">
       <div className="form-box">
-        <h2>Share Your Recipe</h2>
+        <h2>Add New Recipe</h2>
         {error && <div className="error-message">{error}</div>}
-        
+
         <form onSubmit={handleSubmit} className="recipe-form">
           <div className="form-group">
             <label>Recipe Title *</label>
@@ -66,7 +66,7 @@ function RecipeForm() {
               type="text"
               placeholder="e.g., Grandma's Chocolate Cake"
               value={formData.title}
-              onChange={(e) => setFormData({...formData, title: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               required
             />
           </div>
@@ -76,7 +76,7 @@ function RecipeForm() {
             <textarea
               placeholder="Tell us about your recipe..."
               value={formData.description}
-              onChange={(e) => setFormData({...formData, description: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows="3"
             />
           </div>
@@ -86,7 +86,7 @@ function RecipeForm() {
               <label>Category *</label>
               <select
                 value={formData.category}
-                onChange={(e) => setFormData({...formData, category: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 required
               >
                 <option value="">Select category</option>
@@ -102,7 +102,7 @@ function RecipeForm() {
                 type="number"
                 placeholder="4"
                 value={formData.servings}
-                onChange={(e) => setFormData({...formData, servings: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, servings: e.target.value })}
                 required
                 min="1"
               />
@@ -116,7 +116,7 @@ function RecipeForm() {
                 type="number"
                 placeholder="15"
                 value={formData.prep_time}
-                onChange={(e) => setFormData({...formData, prep_time: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, prep_time: e.target.value })}
                 min="0"
               />
             </div>
@@ -127,7 +127,7 @@ function RecipeForm() {
                 type="number"
                 placeholder="30"
                 value={formData.cook_time}
-                onChange={(e) => setFormData({...formData, cook_time: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, cook_time: e.target.value })}
                 min="0"
               />
             </div>
@@ -138,7 +138,7 @@ function RecipeForm() {
             <textarea
               placeholder="2 cups flour&#10;1 cup sugar&#10;3 eggs&#10;1 tsp vanilla extract"
               value={formData.ingredients}
-              onChange={(e) => setFormData({...formData, ingredients: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, ingredients: e.target.value })}
               rows="8"
               required
             />
@@ -149,7 +149,7 @@ function RecipeForm() {
             <textarea
               placeholder="Step by step instructions..."
               value={formData.instructions}
-              onChange={(e) => setFormData({...formData, instructions: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
               rows="10"
               required
             />
@@ -161,7 +161,7 @@ function RecipeForm() {
               type="text"
               placeholder="vegan, gluten-free, quick"
               value={formData.tags}
-              onChange={(e) => setFormData({...formData, tags: e.target.value})}
+              onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
             />
           </div>
 
@@ -182,7 +182,7 @@ function RecipeForm() {
 
           <div className="form-actions">
             <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? 'Creating...' : 'Share Recipe'}
+              {loading ? 'Publishing...' : 'Publish Recipe'}
             </button>
             <button type="button" onClick={() => navigate('/recipes')} className="btn-secondary">
               Cancel
